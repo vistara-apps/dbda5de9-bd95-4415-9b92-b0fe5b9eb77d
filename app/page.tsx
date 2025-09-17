@@ -8,110 +8,178 @@ import { Button } from '../components/Button';
 import { Modal } from '../components/Modal';
 import { CreateGoalForm } from '../components/CreateGoalForm';
 import { AchievementTag } from '../components/AchievementTag';
-import { Plus, Trophy, Target } from 'lucide-react';
+import { Plus, Trophy, Target, AlertCircle } from 'lucide-react';
 import { SavingsGoal, Achievement, User } from '../lib/types';
+import {
+  createOrUpdateUser,
+  getUserGoals,
+  getUserAchievements,
+  getUserStats,
+  createGoal as apiCreateGoal,
+  createTransaction as apiCreateTransaction,
+  createAchievement as apiCreateAchievement,
+} from '../lib/api';
 
 export default function HomePage() {
   const { user } = useMiniKit();
   const [savingsGoals, setSavingsGoals] = useState<SavingsGoal[]>([]);
   const [achievements, setAchievements] = useState<Achievement[]>([]);
+  const [userStats, setUserStats] = useState<any>(null);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [isInitialized, setIsInitialized] = useState(false);
 
-  // Mock data for demonstration
+  // Initialize user and load data
   useEffect(() => {
-    const mockGoals: SavingsGoal[] = [
-      {
-        id: '1',
-        userId: user?.fid || 'demo',
-        goalName: 'Vacation Fund',
-        targetAmount: 2000,
-        currentAmount: 850,
-        visualTheme: 'green',
-        createdAt: new Date('2024-01-15'),
-        isCompleted: false,
-      },
-      {
-        id: '2',
-        userId: user?.fid || 'demo',
-        goalName: 'Emergency Fund',
-        targetAmount: 5000,
-        currentAmount: 1200,
-        visualTheme: 'blue',
-        createdAt: new Date('2024-01-10'),
-        isCompleted: false,
-      },
-      {
-        id: '3',
-        userId: user?.fid || 'demo',
-        goalName: 'New Laptop',
-        targetAmount: 1500,
-        currentAmount: 1500,
-        visualTheme: 'purple',
-        createdAt: new Date('2024-01-05'),
-        isCompleted: true,
-      },
-    ];
+    if (user?.fid && !isInitialized) {
+      initializeUser();
+    }
+  }, [user?.fid, isInitialized]);
 
-    const mockAchievements: Achievement[] = [
-      {
-        id: '1',
-        userId: user?.fid || 'demo',
-        achievementType: 'First Goal Created',
-        unlockedAt: new Date('2024-01-05'),
-      },
-      {
-        id: '2',
-        userId: user?.fid || 'demo',
-        achievementType: 'First $100 Saved',
-        unlockedAt: new Date('2024-01-12'),
-      },
-    ];
+  const initializeUser = async () => {
+    if (!user?.fid) return;
 
-    setSavingsGoals(mockGoals);
-    setAchievements(mockAchievements);
-    setIsLoading(false);
-  }, [user]);
+    try {
+      setIsLoading(true);
+      setError(null);
 
-  const handleCreateGoal = (goalData: Omit<SavingsGoal, 'id' | 'userId' | 'createdAt' | 'isCompleted'>) => {
-    const newGoal: SavingsGoal = {
-      id: Date.now().toString(),
-      userId: user?.fid || 'demo',
-      ...goalData,
-      createdAt: new Date(),
-      isCompleted: false,
-    };
-    
-    setSavingsGoals(prev => [...prev, newGoal]);
-    setIsCreateModalOpen(false);
-  };
-
-  const handleAddFunds = (goalId: string, amount: number) => {
-    setSavingsGoals(prev => prev.map(goal => {
-      if (goal.id === goalId) {
-        const newAmount = goal.currentAmount + amount;
-        const isCompleted = newAmount >= goal.targetAmount;
-        
-        // Check for new achievements
-        if (isCompleted && !goal.isCompleted) {
-          const newAchievement: Achievement = {
-            id: Date.now().toString(),
-            userId: user?.fid || 'demo',
-            achievementType: 'Goal Completed',
-            unlockedAt: new Date(),
-          };
-          setAchievements(prev => [...prev, newAchievement]);
-        }
-        
-        return {
-          ...goal,
-          currentAmount: Math.min(newAmount, goal.targetAmount),
-          isCompleted,
-        };
+      // Create or update user
+      const userResult = await createOrUpdateUser(user.fid, user.wallet?.address);
+      if (userResult.error) {
+        throw new Error(userResult.error);
       }
-      return goal;
-    }));
+
+      // Load user data in parallel
+      const [goalsResult, achievementsResult, statsResult] = await Promise.all([
+        getUserGoals(user.fid),
+        getUserAchievements(user.fid),
+        getUserStats(user.fid),
+      ]);
+
+      if (goalsResult.error) throw new Error(goalsResult.error);
+      if (achievementsResult.error) throw new Error(achievementsResult.error);
+      if (statsResult.error) throw new Error(statsResult.error);
+
+      setSavingsGoals(goalsResult.data || []);
+      setAchievements(achievementsResult.data || []);
+      setUserStats(statsResult.data || null);
+      setIsInitialized(true);
+    } catch (err) {
+      console.error('Error initializing user:', err);
+      setError(err instanceof Error ? err.message : 'Failed to load data');
+    } finally {
+      setIsLoading(false);
+    }
   };
+
+  const handleCreateGoal = async (goalData: Omit<SavingsGoal, 'id' | 'userId' | 'createdAt' | 'isCompleted'>) => {
+    if (!user?.fid) return;
+
+    try {
+      const result = await apiCreateGoal({
+        userId: user.fid,
+        goalName: goalData.goalName,
+        targetAmount: goalData.targetAmount,
+        visualTheme: goalData.visualTheme,
+      });
+
+      if (result.error) {
+        throw new Error(result.error);
+      }
+
+      if (result.data) {
+        setSavingsGoals(prev => [...prev, result.data]);
+
+        // Check for first goal achievement
+        if (savingsGoals.length === 0) {
+          const achievementResult = await apiCreateAchievement({
+            userId: user.fid,
+            achievementType: 'First Goal Created',
+          });
+
+          if (achievementResult.data) {
+            setAchievements(prev => [...prev, achievementResult.data]);
+          }
+        }
+      }
+
+      setIsCreateModalOpen(false);
+    } catch (err) {
+      console.error('Error creating goal:', err);
+      setError(err instanceof Error ? err.message : 'Failed to create goal');
+    }
+  };
+
+  const handleAddFunds = async (goalId: string, amount: number) => {
+    if (!user?.fid) return;
+
+    try {
+      const result = await apiCreateTransaction({
+        savingsGoalId: goalId,
+        amount,
+        transactionType: 'deposit',
+      });
+
+      if (result.error) {
+        throw new Error(result.error);
+      }
+
+      // Update local state
+      setSavingsGoals(prev => prev.map(goal => {
+        if (goal.id === goalId) {
+          const newAmount = goal.currentAmount + amount;
+          const isCompleted = newAmount >= goal.targetAmount;
+
+          // Check for goal completion achievement
+          if (isCompleted && !goal.isCompleted) {
+            apiCreateAchievement({
+              userId: user.fid,
+              achievementType: 'Goal Completed',
+            }).then(achievementResult => {
+              if (achievementResult.data) {
+                setAchievements(prev => [...prev, achievementResult.data]);
+              }
+            });
+          }
+
+          return {
+            ...goal,
+            currentAmount: Math.min(newAmount, goal.targetAmount),
+            isCompleted,
+          };
+        }
+        return goal;
+      }));
+
+      // Refresh stats
+      const statsResult = await getUserStats(user.fid);
+      if (statsResult.data) {
+        setUserStats(statsResult.data);
+      }
+    } catch (err) {
+      console.error('Error adding funds:', err);
+      setError(err instanceof Error ? err.message : 'Failed to add funds');
+    }
+  };
+
+  if (!user?.fid) {
+    return (
+      <AppShell>
+        <div className="flex items-center justify-center min-h-screen">
+          <div className="text-center space-y-4">
+            <div className="text-6xl">🔗</div>
+            <div className="space-y-2">
+              <h2 className="text-xl font-semibold">Connect Your Wallet</h2>
+              <p className="text-text-secondary">
+                Please connect your wallet to start saving with GoalJar
+              </p>
+            </div>
+          </div>
+        </div>
+      </AppShell>
+    );
+  }
 
   if (isLoading) {
     return (
@@ -123,9 +191,27 @@ export default function HomePage() {
     );
   }
 
+  if (error) {
+    return (
+      <AppShell>
+        <div className="flex items-center justify-center min-h-screen">
+          <div className="text-center space-y-4">
+            <AlertCircle className="w-12 h-12 text-red-400 mx-auto" />
+            <div className="space-y-2">
+              <h2 className="text-xl font-semibold">Something went wrong</h2>
+              <p className="text-text-secondary">{error}</p>
+              <Button onClick={() => initializeUser()}>
+                Try Again
+              </Button>
+            </div>
+          </div>
+        </div>
+      </AppShell>
+    );
+  }
+
   const completedGoals = savingsGoals.filter(goal => goal.isCompleted);
   const activeGoals = savingsGoals.filter(goal => !goal.isCompleted);
-  const totalSaved = savingsGoals.reduce((sum, goal) => sum + goal.currentAmount, 0);
 
   return (
     <AppShell>
@@ -141,20 +227,22 @@ export default function HomePage() {
         </div>
 
         {/* Stats */}
-        <div className="grid grid-cols-3 gap-4">
-          <div className="bg-surface rounded-lg p-4 text-center">
-            <div className="text-2xl font-bold text-accent">{activeGoals.length}</div>
-            <div className="text-sm text-text-secondary">Active Goals</div>
+        {userStats && (
+          <div className="grid grid-cols-3 gap-4">
+            <div className="bg-surface rounded-lg p-4 text-center">
+              <div className="text-2xl font-bold text-accent">{userStats.activeGoals}</div>
+              <div className="text-sm text-text-secondary">Active Goals</div>
+            </div>
+            <div className="bg-surface rounded-lg p-4 text-center">
+              <div className="text-2xl font-bold text-primary">${userStats.totalSaved.toLocaleString()}</div>
+              <div className="text-sm text-text-secondary">Total Saved</div>
+            </div>
+            <div className="bg-surface rounded-lg p-4 text-center">
+              <div className="text-2xl font-bold text-yellow-400">{userStats.achievementsCount}</div>
+              <div className="text-sm text-text-secondary">Achievements</div>
+            </div>
           </div>
-          <div className="bg-surface rounded-lg p-4 text-center">
-            <div className="text-2xl font-bold text-primary">${totalSaved.toLocaleString()}</div>
-            <div className="text-sm text-text-secondary">Total Saved</div>
-          </div>
-          <div className="bg-surface rounded-lg p-4 text-center">
-            <div className="text-2xl font-bold text-yellow-400">{achievements.length}</div>
-            <div className="text-sm text-text-secondary">Achievements</div>
-          </div>
-        </div>
+        )}
 
         {/* Recent Achievements */}
         {achievements.length > 0 && (
