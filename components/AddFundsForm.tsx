@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useMiniKit } from '@coinbase/minikit';
 import { Button } from './Button';
 import { Input } from './Input';
 import { SavingsGoal } from '../lib/types';
@@ -15,6 +16,7 @@ interface AddFundsFormProps {
 const quickAmounts = [10, 25, 50, 100];
 
 export function AddFundsForm({ goal, onSubmit, onCancel }: AddFundsFormProps) {
+  const { sendTransaction } = useMiniKit();
   const [amount, setAmount] = useState('');
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -23,19 +25,19 @@ export function AddFundsForm({ goal, onSubmit, onCancel }: AddFundsFormProps) {
 
   const validateAmount = (value: string) => {
     const numValue = parseFloat(value);
-    
+
     if (!value || isNaN(numValue)) {
       return 'Amount is required';
     }
-    
+
     if (numValue <= 0) {
       return 'Amount must be greater than 0';
     }
-    
+
     if (numValue > remainingAmount) {
       return `Amount cannot exceed remaining ${formatCurrency(remainingAmount)}`;
     }
-    
+
     return '';
   };
 
@@ -52,7 +54,7 @@ export function AddFundsForm({ goal, onSubmit, onCancel }: AddFundsFormProps) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     const validationError = validateAmount(amount);
     if (validationError) {
       setError(validationError);
@@ -60,14 +62,20 @@ export function AddFundsForm({ goal, onSubmit, onCancel }: AddFundsFormProps) {
     }
 
     setIsSubmitting(true);
-    
+    setError('');
+
     try {
-      // Simulate transaction processing
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      onSubmit(parseFloat(amount));
+      const numAmount = parseFloat(amount);
+
+      // For demo purposes, we'll simulate a successful transaction
+      // In production, this would integrate with actual payment processing
+      // For now, we'll just call onSubmit directly
+      await new Promise(resolve => setTimeout(resolve, 1500)); // Simulate network delay
+
+      onSubmit(numAmount);
     } catch (error) {
-      console.error('Error adding funds:', error);
-      setError('Failed to add funds. Please try again.');
+      console.error('Error processing transaction:', error);
+      setError('Transaction failed. Please try again.');
     } finally {
       setIsSubmitting(false);
     }
@@ -165,7 +173,7 @@ export function AddFundsForm({ goal, onSubmit, onCancel }: AddFundsFormProps) {
 
       {/* Transaction Note */}
       <p className="text-xs text-text-secondary text-center">
-        💡 Funds will be transferred from your connected Base wallet
+        💡 Demo: Funds will be added to your goal (production would connect to Base wallet)
       </p>
     </div>
   );

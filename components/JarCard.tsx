@@ -5,9 +5,10 @@ import { SavingsGoal } from '../lib/types';
 import { Button } from './Button';
 import { Modal } from './Modal';
 import { AddFundsForm } from './AddFundsForm';
+import { TransactionHistory } from './TransactionHistory';
 import { ProgressBar } from './ProgressBar';
 import { formatCurrency, calculateProgress, getJarGlowClass, getThemeColors } from '../lib/utils';
-import { Plus, CheckCircle } from 'lucide-react';
+import { Plus, CheckCircle, History } from 'lucide-react';
 
 interface JarCardProps {
   goal: SavingsGoal;
@@ -16,6 +17,7 @@ interface JarCardProps {
 
 export function JarCard({ goal, onAddFunds }: JarCardProps) {
   const [isAddFundsModalOpen, setIsAddFundsModalOpen] = useState(false);
+  const [isHistoryModalOpen, setIsHistoryModalOpen] = useState(false);
   const progress = calculateProgress(goal.currentAmount, goal.targetAmount);
   const themeColors = getThemeColors(goal.visualTheme);
 
@@ -101,23 +103,33 @@ export function JarCard({ goal, onAddFunds }: JarCardProps) {
           </div>
         </div>
 
-        {/* Action Button */}
-        {!goal.isCompleted && (
-          <Button
-            variant="primary"
-            onClick={() => setIsAddFundsModalOpen(true)}
-            className="w-full flex items-center justify-center gap-2"
-          >
-            <Plus className="w-4 h-4" />
-            Add Funds
-          </Button>
-        )}
+        {/* Action Buttons */}
+        <div className="flex gap-2">
+          {!goal.isCompleted && (
+            <Button
+              variant="primary"
+              onClick={() => setIsAddFundsModalOpen(true)}
+              className="flex-1 flex items-center justify-center gap-2"
+            >
+              <Plus className="w-4 h-4" />
+              Add Funds
+            </Button>
+          )}
 
-        {goal.isCompleted && (
-          <div className="text-center py-2">
-            <span className="text-accent font-medium">🎉 Goal Completed!</span>
-          </div>
-        )}
+          {goal.isCompleted && (
+            <div className="flex-1 text-center py-2">
+              <span className="text-accent font-medium">🎉 Goal Completed!</span>
+            </div>
+          )}
+
+          <Button
+            variant="secondary"
+            onClick={() => setIsHistoryModalOpen(true)}
+            className="flex items-center justify-center gap-2 px-3"
+          >
+            <History className="w-4 h-4" />
+          </Button>
+        </div>
       </div>
 
       {/* Add Funds Modal */}
@@ -131,6 +143,15 @@ export function JarCard({ goal, onAddFunds }: JarCardProps) {
           onSubmit={handleAddFunds}
           onCancel={() => setIsAddFundsModalOpen(false)}
         />
+      </Modal>
+
+      {/* Transaction History Modal */}
+      <Modal
+        isOpen={isHistoryModalOpen}
+        onClose={() => setIsHistoryModalOpen(false)}
+        title={`Transaction History - ${goal.goalName}`}
+      >
+        <TransactionHistory goalId={goal.id} />
       </Modal>
     </>
   );
