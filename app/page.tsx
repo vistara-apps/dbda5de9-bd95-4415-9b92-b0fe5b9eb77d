@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useMiniKit } from '@coinbase/minikit';
 import { AppShell } from '../components/AppShell';
 import { JarCard } from '../components/JarCard';
 import { Button } from '../components/Button';
@@ -12,7 +11,8 @@ import { Plus, Trophy, Target } from 'lucide-react';
 import { SavingsGoal, Achievement, User } from '../lib/types';
 
 export default function HomePage() {
-  const { user } = useMiniKit();
+  // Mock user data for demonstration - replace with actual Base Mini App user context
+  const user = { fid: 'demo-user' };
   const [savingsGoals, setSavingsGoals] = useState<SavingsGoal[]>([]);
   const [achievements, setAchievements] = useState<Achievement[]>([]);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
