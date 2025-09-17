@@ -1,0 +1,64 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --token-bg: hsl(220 20% 15%);
+  --token-surface: hsl(220 20% 20%);
+  --token-primary: hsl(220 60% 50%);
+  --token-accent: hsl(130 60% 50%);
+  --token-text-primary: hsl(220 10% 95%);
+  --token-text-secondary: hsl(220 10% 75%);
+}
+
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}
+
+html,
+body {
+  max-width: 100vw;
+  overflow-x: hidden;
+  background-color: var(--token-bg);
+  color: var(--token-text-primary);
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  
+  .jar-glow-green {
+    box-shadow: 0 0 30px rgba(130, 255, 130, 0.4), 
+                0 0 60px rgba(130, 255, 130, 0.2),
+                inset 0 0 20px rgba(130, 255, 130, 0.1);
+  }
+  
+  .jar-glow-blue {
+    box-shadow: 0 0 30px rgba(130, 180, 255, 0.4), 
+                0 0 60px rgba(130, 180, 255, 0.2),
+                inset 0 0 20px rgba(130, 180, 255, 0.1);
+  }
+  
+  .jar-glow-purple {
+    box-shadow: 0 0 30px rgba(180, 130, 255, 0.4), 
+                0 0 60px rgba(180, 130, 255, 0.2),
+                inset 0 0 20px rgba(180, 130, 255, 0.1);
+  }
+  
+  .jar-glow-yellow {
+    box-shadow: 0 0 30px rgba(255, 220, 130, 0.4), 
+                0 0 60px rgba(255, 220, 130, 0.2),
+                inset 0 0 20px rgba(255, 220, 130, 0.1);
+  }
+}
