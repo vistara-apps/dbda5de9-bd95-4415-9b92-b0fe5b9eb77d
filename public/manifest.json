@@ -1,0 +1,14 @@
+{
+  "name": "GoalJar",
+  "description": "GoalJar is a Base Mini App built with Zara.",
+  "image": "https://dummyimage.com/1200x628/0a0b0d/ffffff.png&text=OG",
+  "external_url": "https://dbda5de9-bd95-4415-9b92-b0fe5b9eb77d.vercel.app",
+  "properties": {
+    "app": {
+      "name": "GoalJar",
+      "description": "GoalJar is a Base Mini App built with Zara.",
+      "url": "https://dbda5de9-bd95-4415-9b92-b0fe5b9eb77d.vercel.app",
+      "icon": "https://0co.to/images/zara-2.png"
+    }
+  }
+}

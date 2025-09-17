@@ -1,0 +1,30 @@
+{
+  "accountAssociation": {
+    "header": "",
+    "payload": "",
+    "signature": ""
+  },
+  "frame": {
+    "version": "1",
+    "name": "GoalJar",
+    "subtitle": "Built with Zara",
+    "description": "GoalJar is a Base Mini App built with Zara.",
+    "iconUrl": "https://0co.to/images/zara-2.png",
+    "homeUrl": "https://dbda5de9bd9544159b92b0fe5b9eb77d-yxkx.vercel.app",
+    "splashImageUrl": "https://dbda5de9bd9544159b92b0fe5b9eb77d-yxkx.vercel.app/splash.png",
+    "splashBackgroundColor": "#000000",
+    "heroImageUrl": "https://dbda5de9bd9544159b92b0fe5b9eb77d-yxkx.vercel.app/image.png",
+    "tagline": "GoalJar",
+    "screenshotUrls": [
+      "https://dbda5de9bd9544159b92b0fe5b9eb77d-yxkx.vercel.app/screenshot.png",
+      "https://dbda5de9bd9544159b92b0fe5b9eb77d-yxkx.vercel.app/screenshot.png"
+    ],
+    "primaryCategory": "social",
+    "tags": [
+      "base",
+      "miniapp",
+      "onchainkit"
+    ],
+    "webhookUrl": "https://dbda5de9bd9544159b92b0fe5b9eb77d-yxkx.vercel.app/api/webhook"
+  }
+}
